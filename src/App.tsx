@@ -1,39 +1,34 @@
-import { useState } from "react"
-import Modal from "react-modal"
+import { useState } from 'react'
 
-import { Dashboard } from "./components/Dashboard"
-import { Header } from "./components/Header"
-import { NewTransactionModal } from './components/NewTransactionModal'
-import { TransactionsProvider } from "./hooks/useTransactions"
-
-import { GlobalStyles } from "./styles/globalstyles"
-
-Modal.setAppElement('#root')
+import { Header } from './components/Header'
+import { Summary } from './components/Summary'
+import { TransactionsTable } from './components/TransactionsTable'
+import { TransactionModal } from './components/TransactionModal'
+import { useTransactions } from './hooks/useTransactions'
+import type { TransactionInput } from './transactions'
 
 export function App() {
+  const { transactions, createTransaction } = useTransactions()
+  const [isOpen, setIsOpen] = useState(false)
 
-  const [isNewTransactionModalOpen, setIsNewTransactionModalOpen] = useState(false)
-
-  function handleOpenNewTransactionModal() {
-    setIsNewTransactionModalOpen(true);
-  }
-
-  function handleCloseNewTransactionModal() {
-    setIsNewTransactionModalOpen(false);
+  async function submitTransaction(data: TransactionInput) {
+    await createTransaction(data)
+    setIsOpen(false)
   }
 
   return (
-    <TransactionsProvider>
-      <Header onOpenNewTransactionModal={handleOpenNewTransactionModal} />
-
-      <Dashboard />
-
-      <NewTransactionModal
-        isOpen={isNewTransactionModalOpen}
-        onRequestClose={handleCloseNewTransactionModal}
-      />
-
-      <GlobalStyles />
-    </TransactionsProvider>
+    <>
+      <Header onNew={() => setIsOpen(true)} />
+      <main className="page-width -mt-20 pb-12">
+        <Summary transactions={transactions} />
+        <TransactionsTable transactions={transactions} />
+      </main>
+      {isOpen && (
+        <TransactionModal
+          onClose={() => setIsOpen(false)}
+          onSubmit={submitTransaction}
+        />
+      )}
+    </>
   )
 }

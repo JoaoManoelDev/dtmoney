@@ -3,9 +3,8 @@ import { createRoot } from 'react-dom/client'
 
 import { createServer, Model } from 'miragejs'
 import { App } from './App'
-import '@fontsource/poppins/latin-400.css'
-import '@fontsource/poppins/latin-500.css'
-import '@fontsource/poppins/latin-600.css'
+import { TransactionsProvider } from './hooks/useTransactions'
+import './styles/global.css'
 
 createServer({
 
@@ -54,6 +53,8 @@ createServer({
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <TransactionsProvider>
+      <App />
+    </TransactionsProvider>
   </StrictMode>,
 )

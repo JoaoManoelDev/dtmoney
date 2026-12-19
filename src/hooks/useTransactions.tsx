@@ -1,16 +1,6 @@
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react'
 import { api } from '../services/api'
-
-interface Transaction {
-  id: number
-  title: string
-  amount: number
-  type: string
-  category: string
-  createdAt: string
-}
-
-type TransactionImput = Omit<Transaction, 'id' | 'createdAt'>
+import type { Transaction, TransactionInput } from '../transactions'
 
 interface TransactionsProvideProps {
   children: ReactNode
@@ -18,7 +8,7 @@ interface TransactionsProvideProps {
 
 interface TransactionContextData {
   transactions: Transaction[]
-  createTransaction: (transaction: TransactionImput) => Promise<void>
+  createTransaction: (transaction: TransactionInput) => Promise<void>
 }
 
 const TransactionsContext = createContext<TransactionContextData>(
@@ -33,7 +23,7 @@ export function TransactionsProvider({ children }: TransactionsProvideProps) {
       .then(response => setTransactions(response.data.transactions))
   }, [])
 
-  async function createTransaction(transactionInput: TransactionImput) {
+  async function createTransaction(transactionInput: TransactionInput) {
     const response = await api.post('transactions', {
       ...transactionInput,
       createdAt: new Date()

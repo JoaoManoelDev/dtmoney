@@ -12,19 +12,17 @@
   "dependencies": {
     "@fontsource/poppins": "^5.2.5",
     "axios": "^0.26.0",
+    "lucide-react": "^1.94.0",
     "miragejs": "^0.1.43",
-    "polished": "^4.1.4",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-modal": "^3.14.4",
-    "styled-components": "^5.3.3"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@types/react-modal": "^3.13.1",
-    "@types/styled-components": "^5.1.23",
     "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "vite": "^8.4.4"
   }
