@@ -1,0 +1,52 @@
+@import '@fontsource/poppins/latin-400.css';
+@import '@fontsource/poppins/latin-500.css';
+@import '@fontsource/poppins/latin-600.css';
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Poppins', sans-serif;
+  --color-page: #f5f6fa;
+  --color-ink: #292b48;
+  --color-muted: #6a6f86;
+  --color-line: #e9eaf1;
+  --color-brand: #5429cc;
+  --color-income: #07855f;
+  --color-expense: #d63556;
+  --shadow-panel: 0 3px 12px #24214608, 0 1px 3px #24214606;
+}
+
+@layer base {
+  body {
+    @apply bg-page text-ink antialiased;
+  }
+
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  button {
+    @apply cursor-pointer transition-colors;
+  }
+
+  button:focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand;
+  }
+}
+
+@layer components {
+  .page-width {
+    @apply mx-auto w-[calc(100%-2rem)] max-w-[1120px] sm:w-[calc(100%-4rem)];
+  }
+
+  .field {
+    @apply mt-1.5 block h-12 w-full rounded-lg border border-[#d9dbe6] bg-white px-3.5
+      text-base font-normal outline-none placeholder:text-[#9498aa] focus:border-brand
+      focus:ring-3 focus:ring-brand/10 aria-invalid:border-expense aria-invalid:focus:ring-expense/10;
+  }
+
+  .type-option {
+    @apply flex h-12 items-center justify-center gap-2 rounded-lg border border-[#d9dbe6]
+      transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2
+      peer-focus-visible:outline-brand;
+  }
+}

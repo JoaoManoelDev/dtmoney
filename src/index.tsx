@@ -1,8 +1,10 @@
-import React from 'react'
-import ReactDOM from 'react-dom'
-import { createServer, Model } from 'miragejs'
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
 
+import { createServer, Model } from 'miragejs'
 import { App } from './App'
+import { TransactionsProvider } from './hooks/useTransactions'
+import './styles/global.css'
 
 createServer({
 
@@ -49,9 +51,10 @@ createServer({
   }
 })
 
-ReactDOM.render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-  document.getElementById('root')
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <TransactionsProvider>
+      <App />
+    </TransactionsProvider>
+  </StrictMode>,
 )
