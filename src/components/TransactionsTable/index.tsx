@@ -1,14 +1,15 @@
-import { ArrowDownLeft, ArrowUpRight, ListMinus, Pencil } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, ListMinus, Pencil, Trash2 } from 'lucide-react'
 import { formatMoney, type Transaction } from '../../transactions'
 
 interface TransactionsTableProps {
   transactions: Transaction[]
   onEdit: (transaction: Transaction) => void
+  onDelete: (transaction: Transaction) => void
 }
 
 const dateFormat = new Intl.DateTimeFormat('pt-BR')
 
-export function TransactionsTable({ transactions, onEdit }: TransactionsTableProps) {
+export function TransactionsTable({ transactions, onEdit, onDelete }: TransactionsTableProps) {
   return (
     <section className="mt-8 sm:mt-12" aria-labelledby="transactions-heading">
       <div className="mb-4 flex items-center gap-3 sm:mb-5">
@@ -79,6 +80,15 @@ export function TransactionsTable({ transactions, onEdit }: TransactionsTablePro
                         className="grid size-10 place-items-center rounded-lg hover:bg-violet-50 hover:text-brand md:size-9"
                       >
                         <Pencil size={18} aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDelete(transaction)}
+                        aria-label={`Excluir ${title}`}
+                        title="Excluir"
+                        className="grid size-10 place-items-center rounded-lg hover:bg-rose-50 hover:text-expense md:size-9"
+                      >
+                        <Trash2 size={18} aria-hidden="true" />
                       </button>
                     </div>
                   </td>

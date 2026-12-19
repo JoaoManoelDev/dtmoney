@@ -52,6 +52,7 @@ export function App() {
         <TransactionsTable
           transactions={transactions}
           onEdit={transaction => setModal({ action: 'edit', transaction })}
+          onDelete={transaction => setModal({ action: 'delete', transaction })}
         />
       </main>
       {modal && (
@@ -59,6 +60,7 @@ export function App() {
           modal={modal}
           onClose={closeModal}
           onSubmit={submitTransaction}
+          onDelete={id => saveTransactions(transactions.filter(transaction => transaction.id !== id))}
           saveError={saveError}
         />
       )}
