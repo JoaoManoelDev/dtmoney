@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react'
+import { type FormEvent, useState } from 'react'
 import Modal from 'react-modal'
 import { useTransactions } from '../../hooks/useTransactions'
 

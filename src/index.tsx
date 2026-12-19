@@ -1,8 +1,11 @@
-import React from 'react'
-import ReactDOM from 'react-dom'
-import { createServer, Model } from 'miragejs'
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
 
+import { createServer, Model } from 'miragejs'
 import { App } from './App'
+import '@fontsource/poppins/latin-400.css'
+import '@fontsource/poppins/latin-500.css'
+import '@fontsource/poppins/latin-600.css'
 
 createServer({
 
@@ -49,9 +52,8 @@ createServer({
   }
 })
 
-ReactDOM.render(
-  <React.StrictMode>
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
     <App />
-  </React.StrictMode>,
-  document.getElementById('root')
+  </StrictMode>,
 )
