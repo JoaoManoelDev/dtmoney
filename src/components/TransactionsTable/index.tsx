@@ -39,7 +39,7 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
           </thead>
           <tbody className="block md:table-row-group">
             {transactions.map(transaction => {
-              const { id, title, category, amount, createdAt, type } = transaction
+              const { id, title, category, amountInCents, createdAt, type } = transaction
               const isDeposit = type === 'deposit'
               const Arrow = isDeposit ? ArrowUpRight : ArrowDownLeft
 
@@ -56,8 +56,8 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
                       {title}
                     </div>
                   </td>
-                  <td className={`text-right font-medium md:text-left ${amount < 100_000 ? 'text-base' : 'text-sm'} ${isDeposit ? 'text-income' : 'text-expense'}`}>
-                    {isDeposit ? '+' : '−'}&nbsp;{formatMoney(amount)}
+                  <td className={`text-right font-medium md:text-left ${amountInCents < 10_000_000 ? 'text-base' : 'text-sm'} ${isDeposit ? 'text-income' : 'text-expense'}`}>
+                    {isDeposit ? '+' : '−'}&nbsp;{formatMoney(amountInCents)}
                   </td>
                   <td className="mt-2">
                     <span className="inline-block rounded-full bg-page px-3 py-1 text-xs font-medium text-muted lg:text-[13px]">

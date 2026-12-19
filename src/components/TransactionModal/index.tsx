@@ -1,7 +1,9 @@
+import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowDown, ArrowUp, X } from 'lucide-react'
 import { useLayoutEffect, useRef, type ComponentProps } from 'react'
+import { useForm } from 'react-hook-form'
 
-import { type TransactionInput } from '../../transactions'
+import { transactionFormSchema, type TransactionInput } from '../../transactions'
 
 interface TransactionModalProps {
   onClose: () => void
@@ -10,6 +12,16 @@ interface TransactionModalProps {
 
 export function TransactionModal({ onClose, onSubmit }: TransactionModalProps) {
   const ref = useRef<HTMLDialogElement>(null)
+  const { register, handleSubmit, formState: { errors } } = useForm({
+    resolver: zodResolver(transactionFormSchema),
+    defaultValues: {
+      title: '',
+      amount: '',
+      category: '',
+      type: 'deposit' as const,
+    },
+  })
+
   useLayoutEffect(() => {
     const dialog = ref.current!
     dialog.showModal()
@@ -31,52 +43,45 @@ export function TransactionModal({ onClose, onSubmit }: TransactionModalProps) {
           Nova transação
         </h2>
 
-        <form className="space-y-4 text-sm font-medium" onSubmit={event => {
-          event.preventDefault()
-          const fields = new FormData(event.currentTarget)
-          onSubmit({
-            title: String(fields.get('title')),
-            category: String(fields.get('category')),
-            amount: Number(fields.get('amount')),
-            type: String(fields.get('type')),
-          })
-        }}>
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4 text-sm font-medium">
           <Field
-            name="title"
+            {...register('title')}
             label="Título"
             placeholder="Ex.: Salário"
+            error={errors.title?.message}
           />
           <Field
-            name="amount"
+            {...register('amount')}
             label="Valor (R$)"
-            type="number"
-            min="0.01"
-            step="0.01"
+            inputMode="decimal"
             placeholder="0,00"
+            error={errors.amount?.message}
           />
 
           <fieldset>
             <legend className="sr-only">Tipo de transação</legend>
             <div className="grid grid-cols-2 gap-3">
               <label className="cursor-pointer">
-                <input name="type" className="peer sr-only" type="radio" value="deposit" defaultChecked />
+                <input {...register('type')} className="peer sr-only" type="radio" value="deposit" />
                 <span className="type-option peer-checked:border-income peer-checked:bg-emerald-50">
                   <ArrowUp size={18} className="text-income" aria-hidden="true" /> Entrada
                 </span>
               </label>
               <label className="cursor-pointer">
-                <input name="type" className="peer sr-only" type="radio" value="withdraw" />
+                <input {...register('type')} className="peer sr-only" type="radio" value="withdraw" />
                 <span className="type-option peer-checked:border-expense peer-checked:bg-rose-50">
                   <ArrowDown size={18} className="text-expense" aria-hidden="true" /> Saída
                 </span>
               </label>
             </div>
+            {errors.type && <span role="alert" className="field-error">{errors.type.message}</span>}
           </fieldset>
 
           <Field
-            name="category"
+            {...register('category')}
             label="Categoria"
             placeholder="Ex.: Trabalho"
+            error={errors.category?.message}
           />
           <button type="submit" className="mt-2 h-12 w-full rounded-lg bg-brand text-base text-white hover:bg-violet-800">
             Cadastrar
@@ -98,9 +103,11 @@ export function TransactionModal({ onClose, onSubmit }: TransactionModalProps) {
 
 interface FieldProps extends ComponentProps<'input'> {
   label: string
+  error?: string
 }
 
-function Field({ label, ...input }: FieldProps) {
+function Field({ label, error, ...input }: FieldProps) {
+  const errorId = input.name + '-error'
 
   return (
     <div>
@@ -110,7 +117,10 @@ function Field({ label, ...input }: FieldProps) {
         id={input.name}
         className="field"
         required
+        aria-invalid={!!error}
+        aria-describedby={error ? errorId : undefined}
       />
+      {error && <p id={errorId} role="alert" className="field-error">{error}</p>}
     </div>
   )
 }

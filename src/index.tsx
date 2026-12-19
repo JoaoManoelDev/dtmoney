@@ -20,7 +20,7 @@ createServer({
           title: 'Freelancer de website',
           type: 'deposit',
           category: 'Dev',
-          amount: 6000,
+          amountInCents: 600000,
           createdAt: new Date('2022-02-01 09:00:00')
         },
         {
@@ -28,7 +28,7 @@ createServer({
           title: 'Aluguel',
           type: 'withdraw',
           category: 'Casa',
-          amount: 1000,
+          amountInCents: 100000,
           createdAt: new Date('2022-02-05 09:00:00')
         },
       ]
