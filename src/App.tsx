@@ -3,17 +3,17 @@ import { useState } from 'react'
 import { Header } from './components/Header'
 import { Summary } from './components/Summary'
 import { TransactionsTable } from './components/TransactionsTable'
-import { TransactionModal } from './components/TransactionModal'
+import { TransactionModal, type ModalState } from './components/TransactionModal'
 import { loadTransactions, storageKey, type Transaction, type TransactionInput } from './transactions'
 
 export function App() {
   const [storedTransactions, setTransactions] = useState(loadTransactions)
-  const [isOpen, setIsOpen] = useState(false)
+  const [modal, setModal] = useState<ModalState | null>(null)
   const [saveError, setSaveError] = useState(false)
   const transactions = storedTransactions ?? []
 
   function closeModal() {
-    setIsOpen(false)
+    setModal(null)
     setSaveError(false)
   }
 
@@ -28,14 +28,20 @@ export function App() {
   }
 
   function submitTransaction(data: TransactionInput) {
-    const id = crypto.randomUUID?.() ?? Date.now().toString()
-    const transaction = { ...data, id, createdAt: new Date().toISOString() }
-    saveTransactions([transaction, ...transactions])
+    if (modal?.action === 'edit') {
+      saveTransactions(transactions.map(transaction =>
+        transaction.id === modal.transaction.id ? { ...transaction, ...data } : transaction,
+      ))
+    } else {
+      const id = crypto.randomUUID?.() ?? Date.now().toString()
+      const transaction = { ...data, id, createdAt: new Date().toISOString() }
+      saveTransactions([transaction, ...transactions])
+    }
   }
 
   return (
     <>
-      <Header onNew={() => setIsOpen(true)} />
+      <Header onNew={() => setModal({ action: 'create' })} />
       <main className="page-width -mt-20 pb-12">
         <Summary transactions={transactions} />
         {storedTransactions === null && (
@@ -43,10 +49,14 @@ export function App() {
             Não foi possível ler os dados deste navegador. Salvar uma nova transação substituirá os dados anteriores.
           </p>
         )}
-        <TransactionsTable transactions={transactions} />
+        <TransactionsTable
+          transactions={transactions}
+          onEdit={transaction => setModal({ action: 'edit', transaction })}
+        />
       </main>
-      {isOpen && (
+      {modal && (
         <TransactionModal
+          modal={modal}
           onClose={closeModal}
           onSubmit={submitTransaction}
           saveError={saveError}

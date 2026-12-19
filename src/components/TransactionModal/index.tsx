@@ -3,23 +3,34 @@ import { ArrowDown, ArrowUp, X } from 'lucide-react'
 import { useLayoutEffect, useRef, type ComponentProps } from 'react'
 import { useForm } from 'react-hook-form'
 
-import { transactionFormSchema, type TransactionInput } from '../../transactions'
+import { transactionFormSchema, type Transaction, type TransactionInput } from '../../transactions'
+
+export type ModalState =
+  | { action: 'create' }
+  | { action: 'edit'; transaction: Transaction }
 
 interface TransactionModalProps {
+  modal: ModalState
   onClose: () => void
   onSubmit: (data: TransactionInput) => void
   saveError: boolean
 }
 
-export function TransactionModal({ onClose, onSubmit, saveError }: TransactionModalProps) {
+const headings = {
+  create: 'Nova transação',
+  edit: 'Editar transação',
+}
+
+export function TransactionModal({ modal, onClose, onSubmit, saveError }: TransactionModalProps) {
   const ref = useRef<HTMLDialogElement>(null)
+  const editing = modal.action === 'edit' ? modal.transaction : null
   const { register, handleSubmit, formState: { errors } } = useForm({
     resolver: zodResolver(transactionFormSchema),
     defaultValues: {
-      title: '',
-      amount: '',
-      category: '',
-      type: 'deposit' as const,
+      title: editing?.title ?? '',
+      amount: editing ? (editing.amountInCents / 100).toFixed(2).replace('.', ',') : '',
+      category: editing?.category ?? '',
+      type: editing?.type ?? 'deposit',
     },
   })
 
@@ -41,7 +52,7 @@ export function TransactionModal({ onClose, onSubmit, saveError }: TransactionMo
     >
       <div className="p-5 sm:p-8">
         <h2 id="modal-title" className="mb-6 pr-8 text-xl font-semibold tracking-tight sm:text-2xl">
-          Nova transação
+          {headings[modal.action]}
         </h2>
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4 text-sm font-medium">
@@ -85,7 +96,7 @@ export function TransactionModal({ onClose, onSubmit, saveError }: TransactionMo
             error={errors.category?.message}
           />
           <button type="submit" className="mt-2 h-12 w-full rounded-lg bg-brand text-base text-white hover:bg-violet-800">
-            Cadastrar
+            {editing ? 'Salvar alterações' : 'Cadastrar'}
           </button>
         </form>
 
