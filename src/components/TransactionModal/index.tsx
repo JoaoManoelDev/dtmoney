@@ -1,9 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowDown, ArrowUp, X } from 'lucide-react'
 import { useLayoutEffect, useRef, type ComponentProps } from 'react'
-import { useForm } from 'react-hook-form'
+import { useController, useForm } from 'react-hook-form'
 
-import { formatMoney, transactionFormSchema, type Transaction, type TransactionInput } from '../../transactions'
+import { formatMoney, maskMoney, transactionFormSchema, type Transaction, type TransactionInput } from '../../transactions'
 
 export type ModalState =
   | { action: 'create' }
@@ -26,15 +26,16 @@ const headings = {
 export function TransactionModal({ modal, onClose, onSubmit, onDelete, saveError }: TransactionModalProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const editing = modal.action === 'edit' ? modal.transaction : null
-  const { register, handleSubmit, formState: { errors } } = useForm({
+  const { register, control, handleSubmit, formState: { errors } } = useForm({
     resolver: zodResolver(transactionFormSchema),
     defaultValues: {
       title: editing?.title ?? '',
-      amount: editing ? (editing.amountInCents / 100).toFixed(2).replace('.', ',') : '',
+      amount: editing ? formatMoney(editing.amountInCents) : '',
       category: editing?.category ?? '',
       type: editing?.type ?? 'deposit',
     },
   })
+  const { field: amount } = useController({ name: 'amount', control })
 
   useLayoutEffect(() => {
     const dialog = ref.current!
@@ -85,10 +86,14 @@ export function TransactionModal({ modal, onClose, onSubmit, onDelete, saveError
               error={errors.title?.message}
             />
             <Field
-              {...register('amount')}
-              label="Valor (R$)"
-              inputMode="decimal"
-              placeholder="0,00"
+              {...amount}
+              label="Valor"
+              inputMode="numeric"
+              placeholder="R$ 0,00"
+              onChange={event => {
+                const { inputType } = event.nativeEvent as InputEvent
+                amount.onChange(maskMoney(event.target.value, inputType))
+              }}
               error={errors.amount?.message}
             />
 

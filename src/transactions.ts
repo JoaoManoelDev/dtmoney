@@ -14,6 +14,7 @@ const cents = z.int('O valor é muito alto.')
 
 export const transactionFormSchema = fields.extend({
   amount: z.string().trim()
+    .overwrite(value => value.replace(/^R\$\s*/, ''))
     .regex(/^(?:\d+([.,]\d{1,2})?|\d{1,3}(\.\d{3})+,\d{1,2})$/, 'Informe um valor válido, como 150,50.')
     .transform(value => {
       const decimal = value.includes(',') ? value.replaceAll('.', '').replace(',', '.') : value
@@ -75,4 +76,12 @@ const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: '
 
 export function formatMoney(amountInCents: number) {
   return currency.format(amountInCents / 100).replace('\u00a0', ' ')
+}
+
+export function maskMoney(value: string, inputType = '') {
+  const digits = value.replace(/\D/g, '')
+  if (!digits || (inputType.startsWith('delete') && Number(digits) === 0)) return ''
+
+  const singleDecimal = inputType === 'insertFromPaste' && /[.,]\d$/.test(value.trim())
+  return formatMoney(Number(singleDecimal ? digits + '0' : digits))
 }
