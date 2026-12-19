@@ -8,7 +8,7 @@ export function Summary({ transactions }: { transactions: Transaction[] }) {
     { label: 'Saídas', value: withdrawals, Icon: ArrowDown, iconStyle: 'bg-rose-50 text-expense' },
     { label: 'Saldo total', value: total, Icon: Wallet, iconStyle: 'bg-white/20', highlight: true },
   ]
-  const largeValues = Math.max(deposits, withdrawals) >= 100_000
+  const largeValues = Math.max(deposits, withdrawals) >= 10_000_000
   const valueSize = largeValues
     ? 'text-[clamp(0.875rem,8cqi,1.5rem)]'
     : 'text-[clamp(0.875rem,16cqi,1.125rem)] sm:text-2xl lg:text-[2rem]'

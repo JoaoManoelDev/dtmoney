@@ -44,6 +44,10 @@
       focus:ring-3 focus:ring-brand/10 aria-invalid:border-expense aria-invalid:focus:ring-expense/10;
   }
 
+  .field-error {
+    @apply mt-1 block text-xs font-normal text-expense;
+  }
+
   .type-option {
     @apply flex h-12 items-center justify-center gap-2 rounded-lg border border-[#d9dbe6]
       transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2
