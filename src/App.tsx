@@ -4,16 +4,33 @@ import { Header } from './components/Header'
 import { Summary } from './components/Summary'
 import { TransactionsTable } from './components/TransactionsTable'
 import { TransactionModal } from './components/TransactionModal'
-import { useTransactions } from './hooks/useTransactions'
-import type { TransactionInput } from './transactions'
+import { loadTransactions, storageKey, type Transaction, type TransactionInput } from './transactions'
 
 export function App() {
-  const { transactions, createTransaction } = useTransactions()
+  const [storedTransactions, setTransactions] = useState(loadTransactions)
   const [isOpen, setIsOpen] = useState(false)
+  const [saveError, setSaveError] = useState(false)
+  const transactions = storedTransactions ?? []
 
-  async function submitTransaction(data: TransactionInput) {
-    await createTransaction(data)
+  function closeModal() {
     setIsOpen(false)
+    setSaveError(false)
+  }
+
+  function saveTransactions(updated: Transaction[]) {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(updated))
+      setTransactions(updated)
+      closeModal()
+    } catch {
+      setSaveError(true)
+    }
+  }
+
+  function submitTransaction(data: TransactionInput) {
+    const id = crypto.randomUUID?.() ?? Date.now().toString()
+    const transaction = { ...data, id, createdAt: new Date().toISOString() }
+    saveTransactions([transaction, ...transactions])
   }
 
   return (
@@ -21,12 +38,18 @@ export function App() {
       <Header onNew={() => setIsOpen(true)} />
       <main className="page-width -mt-20 pb-12">
         <Summary transactions={transactions} />
+        {storedTransactions === null && (
+          <p role="alert" className="mt-6 text-sm text-expense">
+            Não foi possível ler os dados deste navegador. Salvar uma nova transação substituirá os dados anteriores.
+          </p>
+        )}
         <TransactionsTable transactions={transactions} />
       </main>
       {isOpen && (
         <TransactionModal
-          onClose={() => setIsOpen(false)}
+          onClose={closeModal}
           onSubmit={submitTransaction}
+          saveError={saveError}
         />
       )}
     </>

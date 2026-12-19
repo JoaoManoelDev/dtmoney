@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { getSummary, transactionFormSchema } from '../src/transactions.ts'
+import { getSummary, loadTransactions, transactionFormSchema } from '../src/transactions.ts'
 
 const input = { title: ' Salário ', category: ' Trabalho ', type: 'deposit', amount: '1.200,50' }
 
@@ -33,4 +33,19 @@ test('soma entradas, desconta saídas e admite saldo negativo', () => {
   const withdrawal = { ...deposit, id: '2', type: 'withdraw' as const, amountInCents: 120051 }
   assert.deepEqual(getSummary([deposit, withdrawal]), { deposits: 120050, withdrawals: 120051, total: -1 })
   assert.deepEqual(getSummary([]), { deposits: 0, withdrawals: 0, total: 0 })
+})
+
+test('mostra exemplos apenas no primeiro acesso e reconhece dados inválidos', () => {
+  let stored: string | null = null
+  Object.defineProperty(globalThis, 'localStorage', { value: { getItem: () => stored } })
+  const examples = loadTransactions()
+  assert.equal(examples?.length, 2)
+  stored = JSON.stringify(examples)
+  assert.deepEqual(loadTransactions(), examples)
+  stored = '[]'
+  assert.deepEqual(loadTransactions(), [])
+  stored = '[{}]'
+  assert.equal(loadTransactions(), null)
+  stored = 'inválido'
+  assert.equal(loadTransactions(), null)
 })

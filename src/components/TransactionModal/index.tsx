@@ -8,9 +8,10 @@ import { transactionFormSchema, type TransactionInput } from '../../transactions
 interface TransactionModalProps {
   onClose: () => void
   onSubmit: (data: TransactionInput) => void
+  saveError: boolean
 }
 
-export function TransactionModal({ onClose, onSubmit }: TransactionModalProps) {
+export function TransactionModal({ onClose, onSubmit, saveError }: TransactionModalProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const { register, handleSubmit, formState: { errors } } = useForm({
     resolver: zodResolver(transactionFormSchema),
@@ -87,6 +88,12 @@ export function TransactionModal({ onClose, onSubmit }: TransactionModalProps) {
             Cadastrar
           </button>
         </form>
+
+        {saveError && (
+          <p role="alert" className="mt-4 text-sm text-expense">
+            Não foi possível salvar. Verifique se o navegador permite armazenar dados e tente novamente.
+          </p>
+        )}
 
         <button
           type="button"

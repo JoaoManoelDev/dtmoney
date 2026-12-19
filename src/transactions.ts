@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+export const storageKey = 'dtmoney:transactions'
+
 const fields = z.object({
   title: z.string().trim().min(1, 'Informe o título.').max(80, 'Use até 80 caracteres.'),
   category: z.string().trim().min(1, 'Informe a categoria.').max(40, 'Use até 40 caracteres.'),
@@ -28,6 +30,34 @@ const transactionSchema = fields.extend({
 
 export type Transaction = z.infer<typeof transactionSchema>
 export type TransactionInput = z.output<typeof transactionFormSchema>
+
+const examples: Transaction[] = [
+  {
+    id: '1',
+    title: 'Freelancer de website',
+    type: 'deposit',
+    category: 'Dev',
+    amountInCents: 600000,
+    createdAt: '2022-02-01T12:00:00.000Z',
+  },
+  {
+    id: '2',
+    title: 'Aluguel',
+    type: 'withdraw',
+    category: 'Casa',
+    amountInCents: 100000,
+    createdAt: '2022-02-05T12:00:00.000Z',
+  },
+]
+
+export function loadTransactions() {
+  try {
+    const stored = localStorage.getItem(storageKey)
+    return stored === null ? examples : transactionSchema.array().parse(JSON.parse(stored))
+  } catch {
+    return null
+  }
+}
 
 export function getSummary(transactions: Transaction[]) {
   let deposits = 0
